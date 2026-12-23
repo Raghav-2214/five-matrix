@@ -1,6 +1,6 @@
 # Five Matrix Shipping Website
 
-The production site is served from `site/index.html`. The file contains its own styles, scripts, and embedded media. Vercel publishes the `site` directory using `vercel.json` without a build step.
+The production site is served from `site/index.html`. Its image and video files are under `site/assets/`. Vercel publishes the `site` directory using `vercel.json` without a build step.
 
 The Next.js files below are retained as the previous implementation and are not included in the deployed site. The HTML enquiry form opens the visitor's email application with a prefilled message.
 
