@@ -1,4 +1,10 @@
-# Five Matrix Shipping Web Platform
+# Five Matrix Shipping Website
+
+The production site is served from `site/index.html`. The file contains its own styles, scripts, and embedded media. Vercel publishes the `site` directory using `vercel.json` without a build step.
+
+The Next.js files below are retained as the previous implementation and are not included in the deployed site. The HTML enquiry form opens the visitor's email application with a prefilled message.
+
+## Previous Next.js implementation
 
 A premium, state-of-the-art web application for **Five Matrix Shipping Pte Ltd (Singapore)**. This site is designed with modern web aesthetics, premium animations, and high performance to present Five Matrix Shipping's maritime, trading, and logistics capabilities to a global audience.
 
