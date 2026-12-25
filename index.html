@@ -547,11 +547,11 @@ footer p{margin:0;font-size:16px}footer a{display:block;text-decoration:none;pad
   <div class="g">
     <div class="rv"><p class="lead">Need a ship on charter, or a product to source? Tell us the cargo, quantity, ports and dates. We handle LPG, LNG, gasoil, jet fuel, urea, sulphur, steel and bulk cargoes.</p>
       <dl><dt>Email</dt><dd><a href="mailto:info@fivematrixship.com">info@fivematrixship.com</a></dd><dt>Address</dt><dd>Five Matrix Shipping Pte Ltd<br>No. 49, Dorset Road, #03-100<br>Farrer Park Gardens<br>Singapore 210049</dd></dl></div>
-    <form id="form" class="rv" novalidate>
-      <label for="qn">Name<input id="qn" name="name" autocomplete="name"></label><label for="qc">Company<input id="qc" name="company" autocomplete="organization"></label>
-      <label for="qe">Email<input id="qe" name="email" type="email" autocomplete="email"></label><label for="qp">Phone<input id="qp" name="phone" type="tel" autocomplete="tel"></label>
-      <label class="full" for="qt">I need<select id="qt"><option>A vessel on charter</option><option>Crude or petroleum products</option><option>LNG or LPG</option><option>Dry bulk, urea or sulphur</option><option>Rail tracks, billets or steel</option><option>Vehicle or container shipping</option><option>Survey and appraisal</option><option>Something else</option></select></label>
-      <label class="full" for="qm">Cargo, quantity, ports and dates<textarea id="qm"></textarea></label>
+    <form id="form" class="rv" action="https://formspree.io/f/mdezyewn" method="POST">
+      <label for="qn">Name<input id="qn" name="name" autocomplete="name" required></label><label for="qc">Company<input id="qc" name="company" autocomplete="organization"></label>
+      <label for="qe">Email<input id="qe" name="email" type="email" autocomplete="email" required></label><label for="qp">Phone<input id="qp" name="phone" type="tel" autocomplete="tel"></label>
+      <label class="full" for="qt">I need<select id="qt" name="enquiry_type"><option>A vessel on charter</option><option>Crude or petroleum products</option><option>LNG or LPG</option><option>Dry bulk, urea or sulphur</option><option>Rail tracks, billets or steel</option><option>Vehicle or container shipping</option><option>Survey and appraisal</option><option>Something else</option></select></label>
+      <label class="full" for="qm">Cargo, quantity, ports and dates<textarea id="qm" name="message"></textarea></label>
       <button class="btn full" type="submit">Send enquiry</button><p class="ok full" id="ok" role="status"></p>
     </form>
   </div></div></section>
@@ -667,11 +667,17 @@ go('motion',()=>{
   if(FINE&&!RM)$$('.tilt').forEach(b=>{b.onpointermove=e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform=`perspective(1100px) rotateX(${(-y*9).toFixed(2)}deg) rotateY(${(x*11).toFixed(2)}deg)`};b.onpointerleave=()=>b.style.transform=''});
 });
 
-/* enquiry: opens the visitor's email app, filled in */
-go('form',()=>{$('form').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim(),o=$('ok');
-  if(!v('qn')||!/^\S+@\S+\.\S+$/.test(v('qe'))){o.classList.add('bad');o.textContent='Please enter your name and a valid email address.';(v('qn')?$('qe'):$('qn')).focus();return}
-  o.classList.remove('bad');o.textContent='Your email app should now open with this enquiry. If it does not, write to info@fivematrixship.com.';
-  location.href=`mailto:info@fivematrixship.com?subject=${encodeURIComponent('Enquiry: '+$('qt').value)}&body=${encodeURIComponent(`Name: ${v('qn')}\nCompany: ${v('qc')}\nEmail: ${v('qe')}\nPhone: ${v('qp')}\n\n${v('qm')}`)}`}});
+/* Send enquiries through Formspree. */
+go('form',()=>{const f=$('form'),o=$('ok'),b=f.querySelector('button[type="submit"]');let sending=false;
+  f.onsubmit=async e=>{e.preventDefault();if(sending)return;
+    if(!$('qn').value.trim()||!/^\S+@\S+\.\S+$/.test($('qe').value.trim())){o.classList.add('bad');o.textContent='Please enter your name and a valid email address.';(!$('qn').value.trim()?$('qn'):$('qe')).focus();return}
+    sending=true;b.disabled=true;o.classList.remove('bad');o.textContent='Sending your enquiry…';
+    try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+      if(!r.ok)throw new Error('Submission failed');
+      f.reset();o.textContent='Thank you. Your enquiry has been sent.';
+    }catch(e){o.classList.add('bad');o.textContent='Your enquiry could not be sent. Please try again or email info@fivematrixship.com.'}
+    finally{sending=false;b.disabled=false}
+  }});
 /* no graphics chip: the globe is drawn without it. Only asked when the globe comes near */
 let fl;const flat=c=>fl===undefined?fl=(()=>{if(/[?&]flat/.test(location.search))return true;try{const g=c||document.createElement('canvas').getContext('webgl');if(!g)return true;const x=g.getExtension('WEBGL_debug_renderer_info'),n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';const l=g.getExtension('WEBGL_lose_context');if(l&&!c)l.loseContext();return!window.FMSTILL&&!window.FMTEST&&/swiftshader|llvmpipe|software|basic render/i.test(n)}catch(e){return true}})():fl;
 return{$,$$,I,src,RM,FINE,go,seen,onFrame,pickType,still:!!window.FMSTILL,flat};
